@@ -1,7 +1,7 @@
 #!/bin/bash
-# 표준 테스트 커플 시드: 지우(남) ♥ 규정(여) + 같이 간 장소 여의도·이도 Memory.
+# 표준 테스트 커플 시드: 지우(남) ♥ 수지(여) + 같이 간 장소 여의도·이도 Memory.
 # 사용: ./scripts/seed-test-couple.sh  → 두 계정의 토큰을 출력하고 scripts/.tokens에 저장.
-# dev 토큰(1시간)이 만료되면 다시 실행한다 (매번 새 계정이 생기지만 이름은 항상 지우/규정).
+# dev 토큰(1시간)이 만료되면 다시 실행한다 (매번 새 계정이 생기지만 이름은 항상 지우/수지).
 set -euo pipefail
 B=${SERVER_URL:-http://localhost:8090}
 TMP=$(mktemp -d)
@@ -12,11 +12,11 @@ token() {
 }
 
 JIWOO=$(token "지우")
-GYUJIN=$(token "규정")
+SUZY=$(token "수지")
 
 CODE=$(curl -s -X POST $B/api/v1/couple-invites -H "Authorization: Bearer $JIWOO" \
   | python3 -c 'import sys,json;print(json.load(sys.stdin)["shortCode"])')
-curl -s -X POST $B/api/v1/couple-invites/code/accept -H "Authorization: Bearer $GYUJIN" \
+curl -s -X POST $B/api/v1/couple-invites/code/accept -H "Authorization: Bearer $SUZY" \
   -H 'Content-Type: application/json' -d "{\"code\":\"$CODE\"}" > /dev/null
 
 # 시드 사진 (단색 PNG)
@@ -59,21 +59,21 @@ curl -s -X POST $B/api/v1/couples/current/memories -H "Authorization: Bearer $JI
   -H 'Content-Type: application/json' \
   -d "{\"title\":\"이도 저녁 데이트\",\"occurredOn\":\"2026-09-02\",\"assetIds\":[$A3,$A4],\"placeNames\":[\"이도\"]}" > /dev/null
 
-# 생일 (지우 1994-06-14 / 규정 1996-05-21)
+# 생일 (지우 1995-01-07 / 수지 1996-11-14 — 데모용 가상 생일)
 curl -s -o /dev/null -X PATCH $B/api/v1/me/profile -H "Authorization: Bearer $JIWOO" \
-  -H 'Content-Type: application/json' -d '{"birthday":"1994-06-14"}'
-curl -s -o /dev/null -X PATCH $B/api/v1/me/profile -H "Authorization: Bearer $GYUJIN" \
-  -H 'Content-Type: application/json' -d '{"birthday":"1996-05-21"}'
+  -H 'Content-Type: application/json' -d '{"birthday":"1995-01-07"}'
+curl -s -o /dev/null -X PATCH $B/api/v1/me/profile -H "Authorization: Bearer $SUZY" \
+  -H 'Content-Type: application/json' -d '{"birthday":"1996-11-14"}'
 
 # 데모 사진 (scripts/demo-photos에 있으면): 아바타 2장 + 공유 커버
 DEMO="$(dirname "$0")/demo-photos"
 if [ -f "$DEMO/male.jpg" ]; then
   AV1=$(upload "$DEMO/male.jpg" image/jpeg "$JIWOO")
-  AV2=$(upload "$DEMO/female.png" image/png "$GYUJIN")
+  AV2=$(upload "$DEMO/female.png" image/png "$SUZY")
   CV=$(upload "$DEMO/cover.jpg" image/jpeg "$JIWOO")
   curl -s -o /dev/null -X PATCH $B/api/v1/me/profile -H "Authorization: Bearer $JIWOO" \
     -H 'Content-Type: application/json' -d "{\"avatarAssetId\":$AV1}"
-  curl -s -o /dev/null -X PATCH $B/api/v1/me/profile -H "Authorization: Bearer $GYUJIN" \
+  curl -s -o /dev/null -X PATCH $B/api/v1/me/profile -H "Authorization: Bearer $SUZY" \
     -H 'Content-Type: application/json' -d "{\"avatarAssetId\":$AV2}"
   curl -s -o /dev/null -X PATCH $B/api/v1/couples/current -H "Authorization: Bearer $JIWOO" \
     -H 'Content-Type: application/json' -d "{\"coverAssetId\":$CV}"
@@ -82,8 +82,8 @@ fi
 rm -rf "$TMP"
 cat > "$(dirname "$0")/.tokens" <<TOK
 JIWOO_TOKEN=$JIWOO
-GYUJIN_TOKEN=$GYUJIN
+SUZY_TOKEN=$SUZY
 TOK
-echo "✅ 지우 ♥ 규정 커플 시드 완료 (여의도·이도 Memory 2개)"
+echo "✅ 지우 ♥ 수지 커플 시드 완료 (여의도·이도 Memory 2개)"
 echo "JIWOO_TOKEN=$JIWOO"
-echo "GYUJIN_TOKEN=$GYUJIN"
+echo "SUZY_TOKEN=$SUZY"

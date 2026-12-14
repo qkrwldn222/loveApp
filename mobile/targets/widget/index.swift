@@ -41,7 +41,7 @@ struct DdayEntry: TimelineEntry {
 
 struct DdayProvider: TimelineProvider {
     func placeholder(in context: Context) -> DdayEntry {
-        DdayEntry(date: .now, coupleName: "지우 ❤ 규정", daysTogether: 100,
+        DdayEntry(date: .now, coupleName: "지우 ❤ 수지", daysTogether: 100,
                   anniversaryTitle: "200일 💕", anniversaryDday: 100)
     }
 

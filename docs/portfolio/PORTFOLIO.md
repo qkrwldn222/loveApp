@@ -101,12 +101,12 @@ server/<module>/
 | 레이어 | 도구 | 내용 |
 |---|---|---|
 | L1 서버 테스트 | JUnit + **Testcontainers**(실 PostgreSQL·Redis) + MinIO | H2 대체 없이 실제 DB 동작·락·제약 검증. ArchUnit으로 모듈 경계·계층 규칙 강제 |
-| L2 API 시나리오 | Swagger UI / curl | 탭 2개로 **두 계정(지우·규정)** 시나리오 재현 — 프라이버시 불변식 눈으로 확인 |
+| L2 API 시나리오 | Swagger UI / curl | 탭 2개로 **두 계정(지우·수지)** 시나리오 재현 — 프라이버시 불변식 눈으로 확인 |
 | L3 앱 실조작 | **Expo Web + Chrome** | 네이티브 모듈은 platform adapter로 추상화하고 web stub 유지. 매 기능 완료마다 실제 클릭으로 검증 |
 | L4 네이티브 | 시뮬레이터/실기기 (Expo Go·Dev Build) | 딥링크 `simctl openurl`, 푸시 `simctl push`, E2E는 Maestro (Xcode 설치 후 진행 예정) |
 
 **완료 정의**: 테스트 통과 + L2/L3에서 실제 조작 확인, 둘 다.
-표준 데모 상태(지우♥규정 커플, 사진·생일·추억·평가)는 시드 스크립트 한 번으로 재현된다.
+표준 데모 상태(지우♥수지 커플, 사진·생일·추억·평가)는 시드 스크립트 한 번으로 재현된다.
 
 ---
 

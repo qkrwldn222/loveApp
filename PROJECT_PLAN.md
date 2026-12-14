@@ -9,9 +9,9 @@
 > - ✅ Phase 2 핵심 완료 — upload-intent→MinIO presigned→검증→확정, quota 원장(동시성 테스트 통과), Memory CRUD, 장소, 오늘의 한 장, Story/Map 조회, 모바일 Memory·Story 탭
 > - ✅ Phase 2 잔여 완료 (2026-09-16) — OUR FILM 1단계(자동 EDL + 앱 재생), 삭제 시 고아 asset quota 회복, 개인 메모 API+UI, Map 리스트 화면
 > - Phase 2에서 의도적으로 남긴 것 — 지도 provider SDK 연동(0장 결정 필요, 리스트 폴백 유지), 휴지통 7일 보관(현재 즉시 삭제, TODO 표시)
-> - ✅ Phase 3 완료 (2026-09-16) — Date Session 상태머신, 비공개 설문(제출 시 snapshot 고정), 규칙 기반 추천 v1(안정픽/새로운픽, min 제약, avoid veto, algorithm_version+input_snapshot), 비공개 투표(동일/EITHER/절충안/reroll 1회), 비공개 피드백→신호, 오늘의 질문, Our Date DNA. E2E: 크롬(지우)+API(규정) 2계정으로 전 루프 완주
+> - ✅ Phase 3 완료 (2026-09-16) — Date Session 상태머신, 비공개 설문(제출 시 snapshot 고정), 규칙 기반 추천 v1(안정픽/새로운픽, min 제약, avoid veto, algorithm_version+input_snapshot), 비공개 투표(동일/EITHER/절충안/reroll 1회), 비공개 피드백→신호, 오늘의 질문, Our Date DNA. E2E: 크롬(지우)+API(수지) 2계정으로 전 루프 완주
 > - Phase 3에서 의도적으로 남긴 것 — 실제 장소 데이터 연동(카탈로그 기반 스타일 추천만), 설문 필드 암호화(TODO Phase 4), WebSocket 동시 투표 UX(1.5)
-> - 테스트 계정 규칙: 지우♥규정 고정 (`scripts/seed-test-couple.sh`, 장소 여의도·이도)
+> - 테스트 계정 규칙: 지우♥수지 고정 (`scripts/seed-test-couple.sh`, 장소 여의도·이도)
 > - ✅ Phase 4 완료 (2026-09-16) — 단독 연결 종료(즉시 쓰기 차단, 세션 자동 취소, 중립 알림, 차단 옵션), Archive snapshot(불변 asset+grant, 공동 데이터+본인 메모만), 조회/내보내기/삭제, 계정 삭제, privacy invariant 테스트 7종. 크롬 실검증 완료
 > - Phase 4에서 의도적으로 남긴 것 — 종료 시 비밀번호/생체 최종 인증(TODO 출시 전), export job queue(현재 동기 JSON), 신고 기능, grant 전부 해제된 객체의 물리 삭제 배치
 > - ✅ Phase 5 완료 (2026-09-16, 스토어 미연동 범위) — plan_policy(불변 버전)·entitlement 판정(결제자/혜택커플 분리, media·date 한도 전환), billing(StoreVerificationPort 뒤 DEV 어댑터, verify/restore/beneficiary, 영수증 재귀속 차단, webhook 멱등 스텁, 종료 시 혜택 해제), ad-reward(정책·intent·SSV HMAC·이중지급 방지·reroll 크레딧), Paywall UI. 27장 테스트 7종 통과
