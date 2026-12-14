@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: couple-server
+  jpa:
+    hibernate:
+      ddl-auto: validate            # 스키마는 Flyway가 관리한다
+    open-in-view: false
+  flyway:
+    enabled: true
+
+mybatis:
+  mapper-locations: classpath:mybatis/mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+app:
+  jwt:
+    # local 기본값. 운영에서는 반드시 환경변수로 주입한다.
+    secret: ${APP_JWT_SECRET:local-dev-secret-key-change-me-32bytes!!}
+    access-token-ttl-seconds: 3600
+  invite:
+    ttl-hours: 24
+  storage:
+    endpoint: ${APP_STORAGE_ENDPOINT:http://localhost:9000}
+    region: ap-northeast-2
+    bucket: couple-media
+    access-key: ${APP_STORAGE_ACCESS_KEY:couple}
+    secret-key: ${APP_STORAGE_SECRET_KEY:couple123}
+    upload-url-ttl-seconds: 600
+    download-url-ttl-seconds: 300
+  quota:
+    intent-ttl-minutes: 60
+  places:
+    # 카카오 developers REST API 키 — 없으면 장소 검색 비활성(수기 입력 유지)
+    kakao-rest-key: ${APP_KAKAO_REST_KEY:}
+  ads:
+    # local SSV 서명 시크릿. 운영에서는 AdMob 공개키 서명 검증으로 교체 (스펙 23.3)
+    ssv-secret: ${APP_ADS_SSV_SECRET:local-ssv-secret}
+
+springdoc:
+  api-docs:
+    enabled: false                  # dev/local 프로파일에서만 켠다
+  swagger-ui:
+    enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

@@ -1,0 +1,15 @@
+.gradle/
+build/
+node_modules/
+.expo/
+*.log
+.DS_Store
+scripts/.tokens
+scripts/.env
+
+# MinIO 로컬 오브젝트 스토어 잔여물 (seed 실행 산출물)
+scripts/demo-photos/*/xl.meta
+scripts/demo-photos/*/*/part.*
+
+# Claude Code 로컬 설정
+.claude/settings.local.json

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.loveapp.couple.archive.infrastructure.mybatis.ArchiveQueryMapper">
+
+    <select id="findCoupleReadyAssetIds" resultType="long">
+        SELECT id FROM media_assets
+         WHERE couple_id = #{coupleId}
+           AND status = 'READY'
+    </select>
+
+    <!-- 공동 Memory만. 설문/투표/피드백/상대 메모는 이 모듈 어떤 쿼리에도 등장하지 않는다. -->
+    <select id="findArchiveMemories"
+            resultType="com.loveapp.couple.archive.infrastructure.mybatis.ArchiveQueryMapper$ArchiveMemoryRow">
+        SELECT m.id          AS memory_id,
+               m.title       AS title,
+               m.occurred_on AS occurred_on,
+               m.caption     AS caption,
+               (SELECT p.name FROM memory_places mp
+                  JOIN places p ON p.id = mp.place_id
+                 WHERE mp.memory_id = m.id ORDER BY mp.sequence LIMIT 1) AS place_name,
+               (SELECT COUNT(*) FROM memory_assets ma WHERE ma.memory_id = m.id) AS asset_count
+          FROM memories m
+         WHERE m.couple_id = #{coupleId}
+           AND m.status = 'PUBLISHED'
+         ORDER BY m.occurred_on DESC, m.id DESC
+    </select>
+
+    <!-- grant가 살아있는 asset만 — revoke 즉시 접근 불가 (스펙 22.4) -->
+    <select id="findGrantedMemoryAssets"
+            resultType="com.loveapp.couple.archive.infrastructure.mybatis.ArchiveQueryMapper$ArchiveAssetRow">
+        SELECT a.id          AS asset_id,
+               a.storage_key AS storage_key
+          FROM memory_assets ma
+          JOIN media_assets a ON a.id = ma.asset_id
+          JOIN asset_grants g ON g.asset_id = a.id
+                              AND g.archive_id = #{archiveId}
+                              AND g.revoked_at IS NULL
+         WHERE ma.memory_id = #{memoryId}
+         ORDER BY ma.sequence
+    </select>
+
+    <select id="findMyNoteInArchive" resultType="string">
+        SELECT n.body FROM memory_notes n
+         WHERE n.memory_id = #{memoryId}
+           AND n.author_id = #{ownerUserId}
+           AND n.visibility = 'PRIVATE'
+    </select>
+
+</mapper>

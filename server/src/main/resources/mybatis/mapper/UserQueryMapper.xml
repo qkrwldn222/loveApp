@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.loveapp.couple.user.infrastructure.mybatis.UserQueryMapper">
+
+    <select id="findMe" resultType="com.loveapp.couple.user.application.query.MeView">
+        SELECT u.id                                         AS user_id,
+               p.display_name                               AS display_name,
+               EXISTS (SELECT 1
+                         FROM couple_memberships m
+                        WHERE m.user_id = u.id
+                          AND m.left_at IS NULL)            AS has_active_couple
+          FROM users u
+          JOIN user_profiles p ON p.user_id = u.id
+         WHERE u.id = #{userId}
+           AND u.status = 'ACTIVE'
+    </select>
+
+</mapper>

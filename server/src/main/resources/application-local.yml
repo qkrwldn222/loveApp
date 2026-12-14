@@ -1,0 +1,29 @@
+# 로컬 개발 전용. Docker Compose(postgres/redis/minio) 기준.
+server:
+  port: 8090        # 8080은 다른 로컬 프로젝트 사용 중, 8081은 Expo Metro
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5434/couple
+    username: couple
+    password: couple
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+app:
+  cors:
+    allowed-origins: http://localhost:8081,http://localhost:19006
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui
+
+logging:
+  level:
+    com.loveapp: DEBUG
+    org.springframework.security: INFO

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.loveapp.couple.connection.infrastructure.mybatis.InviteQueryMapper">
+
+    <!-- 초대자 표시 이름과 만료만 노출. 초대자 이메일/ID는 SELECT하지 않는다. -->
+    <sql id="previewColumns">
+        SELECT p.display_name AS inviter_display_name,
+               i.expires_at   AS expires_at,
+               i.status       AS status
+          FROM couple_invites i
+          JOIN user_profiles p ON p.user_id = i.inviter_id
+    </sql>
+
+    <select id="findPreviewByTokenHash"
+            resultType="com.loveapp.couple.connection.application.query.InvitePreviewView">
+        <include refid="previewColumns"/>
+         WHERE i.token_hash = #{tokenHash}
+    </select>
+
+    <select id="findPendingPreviewByCodeHash"
+            resultType="com.loveapp.couple.connection.application.query.InvitePreviewView">
+        <include refid="previewColumns"/>
+         WHERE i.short_code_hash = #{codeHash}
+           AND i.status = 'PENDING'
+    </select>
+
+</mapper>

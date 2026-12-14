@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.loveapp.couple.date.infrastructure.mybatis.DateQueryMapper">
+
+    <!-- 최근 완료 데이트의 카테고리별 횟수·최근성 (스펙 4.5) -->
+    <select id="findCompletedCategoryHistory"
+            resultType="com.loveapp.couple.date.infrastructure.mybatis.DateQueryMapper$CategoryHistory">
+        SELECT c.category            AS category,
+               COUNT(*)              AS completed_count,
+               MAX(p.scheduled_for)  AS last_done_on
+          FROM date_plans p
+          JOIN date_sessions s   ON s.id = p.session_id AND s.couple_id = #{coupleId}
+          JOIN date_candidates c ON c.id = p.selected_candidate_id
+         WHERE p.scheduled_for &gt;= #{since}
+         GROUP BY c.category
+    </select>
+
+    <!-- 개인 취향 신호 — 엔진 내부 전용. 응답 DTO로 노출 금지 (스펙 13.1) -->
+    <select id="findPersonalSignals"
+            resultType="com.loveapp.couple.date.infrastructure.mybatis.DateQueryMapper$DimensionSignal">
+        SELECT dimension       AS dimension,
+               AVG(value)      AS avg_value
+          FROM preference_signals
+         WHERE user_id = #{userId}
+           AND occurred_at &gt;= #{since}
+         GROUP BY dimension
+    </select>
+
+    <!-- DNA용 커플 합산 신호 — 개인값 분리 반환 금지 (스펙 13.1-3) -->
+    <select id="findCoupleCategorySignals"
+            resultType="com.loveapp.couple.date.infrastructure.mybatis.DateQueryMapper$CoupleCategorySignal">
+        SELECT REPLACE(dimension, 'CAT_', '') AS category,
+               AVG(value)                     AS avg_value,
+               COUNT(*)                       AS signal_count
+          FROM preference_signals
+         WHERE couple_id = #{coupleId}
+           AND dimension LIKE 'CAT\_%' ESCAPE '\'
+         GROUP BY dimension
+    </select>
+
+    <!-- 방문 장소 (공동 Memory 기반) — 코스의 '가봤던 곳' 표시용 -->
+    <select id="findVisitedPlaces"
+            resultType="com.loveapp.couple.date.infrastructure.mybatis.DateQueryMapper$VisitedPlaceRow">
+        SELECT DISTINCT p.name AS name,
+               p.provider_place_id AS provider_place_id
+          FROM memory_places mp
+          JOIN places p   ON p.id = mp.place_id
+          JOIN memories m ON m.id = mp.memory_id AND m.status = 'PUBLISHED'
+         WHERE m.couple_id = #{coupleId}
+    </select>
+
+</mapper>

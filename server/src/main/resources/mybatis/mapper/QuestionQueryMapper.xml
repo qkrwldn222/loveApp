@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.loveapp.couple.question.infrastructure.mybatis.QuestionQueryMapper">
+
+    <!-- Our Date DNA 집계: 커플 두 사람의 차원별 평균을 min/max로만 반환한다.
+         누가 어느 값인지 귀속하지 않는다 — 응답에는 공동 라벨만 나간다 (스펙: 개인 원점수 비노출). -->
+    <select id="findCoupleDimensionAggregates"
+            resultType="com.loveapp.couple.question.application.query.DimensionAggregate">
+        SELECT dimension                     AS dimension,
+               COUNT(*)                      AS userCount,
+               MIN(avg_val)                  AS minAvg,
+               MAX(avg_val)                  AS maxAvg
+          FROM (SELECT user_id, dimension, AVG(value) AS avg_val
+                  FROM preference_signals
+                 WHERE couple_id = #{coupleId}
+                 GROUP BY user_id, dimension) per_user
+         GROUP BY dimension
+    </select>
+
+</mapper>

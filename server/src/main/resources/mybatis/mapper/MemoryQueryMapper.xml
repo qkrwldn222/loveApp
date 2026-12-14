@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.loveapp.couple.memory.infrastructure.mybatis.MemoryQueryMapper">
+
+    <!-- coupleId는 요청자 본인의 활성 membership에서 서버가 해석한다. 외부 입력이 아니다. -->
+
+    <sql id="memoryListColumns">
+        SELECT m.id           AS memory_id,
+               m.title        AS title,
+               m.occurred_on  AS occurred_on,
+               m.caption      AS caption,
+               (SELECT a.storage_key
+                  FROM memory_assets ma
+                  JOIN media_assets a ON a.id = ma.asset_id AND a.status = 'READY'
+                 WHERE ma.memory_id = m.id
+                 ORDER BY ma.sequence LIMIT 1)                    AS cover_storage_key,
+               (SELECT COUNT(*) FROM memory_assets ma WHERE ma.memory_id = m.id) AS asset_count,
+               (SELECT p.name
+                  FROM memory_places mp
+                  JOIN places p ON p.id = mp.place_id
+                 WHERE mp.memory_id = m.id
+                 ORDER BY mp.sequence LIMIT 1)                    AS place_name
+          FROM memories m
+    </sql>
+
+    <select id="findMemories" resultType="com.loveapp.couple.memory.application.query.MemoryViews$MemoryListItem">
+        <include refid="memoryListColumns"/>
+         WHERE m.couple_id = #{coupleId}
+           AND m.status = 'PUBLISHED'
+         ORDER BY m.occurred_on DESC, m.id DESC
+    </select>
+
+    <select id="findMemoryHeader" resultType="com.loveapp.couple.memory.application.query.MemoryViews$MemoryListItem">
+        <include refid="memoryListColumns"/>
+         WHERE m.couple_id = #{coupleId}
+           AND m.id = #{memoryId}
+           AND m.status = 'PUBLISHED'
+    </select>
+
+    <select id="findMemoryAssets" resultType="com.loveapp.couple.memory.application.query.MemoryViews$AssetItem">
+        SELECT a.id          AS asset_id,
+               a.storage_key AS storage_key,
+               ma.sequence   AS sequence
+          FROM memory_assets ma
+          JOIN media_assets a ON a.id = ma.asset_id AND a.status = 'READY'
+         WHERE ma.memory_id = #{memoryId}
+         ORDER BY ma.sequence
+    </select>
+
+    <select id="findMemoryPlaceNames" resultType="string">
+        SELECT p.name
+          FROM memory_places mp
+          JOIN places p ON p.id = mp.place_id
+         WHERE mp.memory_id = #{memoryId}
+         ORDER BY mp.sequence
+    </select>
+
+    <select id="findDailyPhotos" resultType="com.loveapp.couple.memory.application.query.MemoryViews$DailyPhotoItem">
+        SELECT d.photo_on    AS photo_on,
+               d.asset_id    AS asset_id,
+               d.memory_id   AS memory_id,
+               a.storage_key AS storage_key
+          FROM daily_photos d
+          JOIN media_assets a ON a.id = d.asset_id AND a.status = 'READY'
+         WHERE d.couple_id = #{coupleId}
+         ORDER BY d.photo_on DESC
+    </select>
+
+    <select id="findCoupleBirthdays"
+            resultType="com.loveapp.couple.memory.infrastructure.mybatis.MemoryQueryMapper$BirthdayRow">
+        SELECT p.display_name AS display_name,
+               p.birthday     AS birthday
+          FROM couple_memberships m
+          JOIN user_profiles p ON p.user_id = m.user_id
+         WHERE m.couple_id = #{coupleId}
+           AND m.left_at IS NULL
+    </select>
+
+    <!-- 개인 메모: 반드시 author_id = 요청자 본인. 상대 메모를 끌어오는 쿼리는 만들지 않는다 (스펙 4.8) -->
+    <select id="findMyNote" resultType="string">
+        SELECT n.body
+          FROM memory_notes n
+         WHERE n.memory_id = #{memoryId}
+           AND n.author_id = #{authorId}
+           AND n.visibility = 'PRIVATE'
+    </select>
+
+    <!-- Film 자동 편집 입력: 공동 Memory의 사진·날짜·제목만. 개인 메모는 SELECT하지 않는다 (스펙 29.3) -->
+    <select id="findFilmSourceAssets" resultType="com.loveapp.couple.memory.application.query.MemoryViews$FilmSourceRow">
+        SELECT ma.asset_id   AS asset_id,
+               m.id          AS memory_id,
+               m.title       AS memory_title,
+               m.occurred_on AS occurred_on
+          FROM memories m
+          JOIN memory_assets ma ON ma.memory_id = m.id
+          JOIN media_assets a   ON a.id = ma.asset_id AND a.status = 'READY'
+         WHERE m.couple_id = #{coupleId}
+           AND m.status = 'PUBLISHED'
+         ORDER BY m.occurred_on, m.id, ma.sequence
+    </select>
+
+    <!-- OUR MAP 리스트 폴백: 장소별 방문 횟수와 최근 방문일 (스펙 4.9) -->
+    <select id="findMapPlaces" resultType="com.loveapp.couple.memory.application.query.MemoryViews$MapPlaceItem">
+        SELECT p.id                 AS place_id,
+               p.name               AS name,
+               COUNT(m.id)          AS memory_count,
+               MAX(m.occurred_on)   AS last_visited_on,
+               MAX(p.lat)           AS lat,
+               MAX(p.lng)           AS lng,
+               MAX(p.category)      AS category_label
+          FROM memory_places mp
+          JOIN places p   ON p.id = mp.place_id
+          JOIN memories m ON m.id = mp.memory_id AND m.status = 'PUBLISHED'
+         WHERE m.couple_id = #{coupleId}
+         GROUP BY p.id, p.name
+         ORDER BY memory_count DESC, last_visited_on DESC
+    </select>
+
+    <!-- 데이트 가계부 월 조회 — 공동 장부라 커플 전체 지출이 보인다 (membership은 서비스에서 검사) -->
+    <select id="findExpensesInMonth"
+            resultType="com.loveapp.couple.memory.application.query.ExpenseRow">
+        SELECT id            AS expenseId,
+               title         AS title,
+               amount        AS amount,
+               spent_on      AS spentOn,
+               payer_user_id AS payerUserId
+          FROM date_expenses
+         WHERE couple_id = #{coupleId}
+           AND spent_on BETWEEN #{from} AND #{to}
+         ORDER BY spent_on DESC, id DESC
+    </select>
+
+</mapper>

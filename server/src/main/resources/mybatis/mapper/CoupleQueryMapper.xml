@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.loveapp.couple.couple.infrastructure.mybatis.CoupleQueryMapper">
+
+    <!-- 요청자 본인의 활성 membership을 기준으로만 조회한다. coupleId를 외부에서 받지 않는다.
+         상대 정보는 표시 이름·아바타·생일(공유 공개)만 — 이메일 등은 SELECT하지 않는다. -->
+    <select id="findCurrentCouple" resultType="com.loveapp.couple.couple.application.query.CurrentCoupleView">
+        SELECT c.id                                           AS couple_id,
+               c.name                                         AS name,
+               c.started_on                                   AS started_on,
+               (CURRENT_DATE - c.started_on) + 1              AS days_together,
+               mp.display_name                                AS my_display_name,
+               pp.display_name                                AS partner_display_name,
+               mp.birthday                                    AS my_birthday,
+               pp.birthday                                    AS partner_birthday,
+               ma.storage_key                                 AS my_avatar_key,
+               pa.storage_key                                 AS partner_avatar_key,
+               ca.storage_key                                 AS shared_cover_key,
+               pca.storage_key                                AS personal_cover_key
+          FROM couple_memberships me
+          JOIN couples c             ON c.id = me.couple_id AND c.status = 'ACTIVE'
+          JOIN couple_memberships pm ON pm.couple_id = c.id
+                                     AND pm.left_at IS NULL
+                                     AND pm.user_id <![CDATA[<>]]> me.user_id
+          JOIN user_profiles mp      ON mp.user_id = me.user_id
+          JOIN user_profiles pp      ON pp.user_id = pm.user_id
+          LEFT JOIN media_assets ma  ON ma.id = mp.avatar_asset_id AND ma.status = 'READY'
+          LEFT JOIN media_assets pa  ON pa.id = pp.avatar_asset_id AND pa.status = 'READY'
+          LEFT JOIN media_assets ca  ON ca.id = c.cover_asset_id AND ca.status = 'READY'
+          LEFT JOIN user_couple_settings ucs ON ucs.user_id = me.user_id AND ucs.couple_id = c.id
+          LEFT JOIN media_assets pca ON pca.id = ucs.personal_cover_asset_id AND pca.status = 'READY'
+         WHERE me.user_id = #{userId}
+           AND me.left_at IS NULL
+    </select>
+
+</mapper>

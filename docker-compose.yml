@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: couple-postgres
+    environment:
+      POSTGRES_DB: couple
+      POSTGRES_USER: couple
+      POSTGRES_PASSWORD: couple
+    ports:
+      - "5434:5432"   # 5432/5433은 다른 로컬 프로젝트가 사용 중
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U couple -d couple"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: couple-redis
+    ports:
+      - "6379:6379"
+
+  minio:
+    image: quay.io/minio/minio:latest
+    container_name: couple-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: couple
+      MINIO_ROOT_PASSWORD: couple123
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata:/data
+
+volumes:
+  pgdata:
+  miniodata:
